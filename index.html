@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 Alexandria
 h1,h2,h3,p{margin:0}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
-img,video,iframe{display:block;border:0}
+img,video,canvas{display:block;border:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
@@ -141,10 +141,12 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 .rb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);flex:none;transition:background .25s}.rb:hover{background:var(--or)}
 .stage{display:grid;place-items:center;padding:0 14px}
 .fr{position:relative;width:min(100%,calc((100svh - 160px)*var(--ra)));aspect-ratio:var(--ra);border-radius:16px;overflow:hidden;background:#150d0a center/cover}
-.fr iframe,.fr video,.fr img{position:absolute;inset:0;width:100%;height:100%}
-.fr video,.fr img{object-fit:contain;background:#000}
+.ld{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:22px;background:rgba(10,7,6,.55)}.ld:empty{display:none}
+.fr video,.fr canvas{position:absolute;inset:0;width:100%;height:100%}
+.fr video[hidden]{display:none}
+.fr video,.fr canvas{object-fit:contain;background:#000}
 .ft{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));min-height:74px}
-.ft a{font-size:14px;text-decoration:underline;text-underline-offset:5px;padding:10px}.ft a[hidden]{display:none}
+@media print{body{display:none}}
 
 @media(min-width:900px){
  .fit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -237,7 +239,7 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 <dialog id="dlg" aria-labelledby="dt">
   <div class="bar"><h3 id="dt"></h3><button class="rb" id="dx" aria-label="إغلاق"></button></div>
   <div class="stage" id="ds"></div>
-  <div class="ft"><button class="rb" id="dp" aria-label="السابق"></button><a id="dl" target="_blank" rel="noopener">فتح في Google Drive</a><button class="rb" id="dn" aria-label="التالي"></button></div>
+  <div class="ft"><button class="rb" id="dp" aria-label="السابق"></button><button class="rb" id="dn" aria-label="التالي"></button></div>
 </dialog>
 
 <script>
@@ -245,10 +247,9 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 /* ============================================================
    أعمالك: عدّل هنا فقط
    k     القسم
-   id    اسم ملف الغلاف والمعاينة داخل assets/posters و assets/previews
+   id    اسم الملف: الغلاف في assets/posters، والمعاينة في assets/p، والفيديو في assets/v
    t     العنوان        s  المدة
-   drive معرّف الفيديو في Google Drive (الجزء الذي بين /d/ و /view في الرابط)
-   بدون drive يعمل الفيديو من assets/videos، وإذا أضفت drive يعمل من Drive
+   ملفات الفيديو (.bin) مشفّرة ولا تعمل خارج الموقع
    still:1 تعني أن العمل ليس له معاينة متحركة
    ============================================================ */
 const WORKS=[
@@ -259,32 +260,32 @@ const WORKS=[
 {k:'mo',id:'mo-96',t:'عروض اليوم الوطني 96',s:'0:17'},
 {k:'mo',id:'mo-american-car',t:'سيارتك أمريكية؟',s:'0:23'},
 {k:'mo',id:'mo-permit',t:'رحلة رخصة البناء مع كاد',s:'0:17'},
-{k:'mo',id:'mo-careful',t:'خلك حذر',s:'0:17',drive:'18GxdQOzOihD0BK6-0KvTGvP2JsSoV-0J'},
-{k:'mw',id:'mo-mosque',t:'ترشيد استهلاك الكهرباء في المسجد',s:'1:03',ra:16/9,drive:'1cXrYFTc7UcP4c0KUNaFOuqMNi-ZSBi3x'},
+{k:'mo',id:'mo-careful',t:'خلك حذر',s:'0:17'},
+{k:'mw',id:'mo-mosque',t:'ترشيد استهلاك الكهرباء في المسجد',s:'1:03',ra:16/9},
 {k:'mw',id:'mo-marriage',t:'العلاقة الزوجية',s:'1:00',ra:16/9},
 
-{k:'re',id:'re-cad',t:'كاد للاستشارات الهندسية',s:'0:27',drive:'1mxRBfujqLSn7XvSAUegHKBMaNx5vFbgg'},
-{k:'re',id:'re-chalets',t:'شاليهات معنى الهدوء',s:'0:28',drive:'1WsuwRlmPrsx86KDJ5aEfwWywlxZX2PBH'},
-{k:'re',id:'re-units',t:'وحدات سكنية مستقلة',s:'0:33',drive:'11CrDjceVDLjuIKLxR249Kx88hwuWOEuS'},
-{k:'re',id:'re-land',t:'أرض عقارية',s:'0:54',drive:'1ZH4SKWgVV-qXvhZ1JdERSd6nPIs50JuB'},
-{k:'re',id:'re-marketing',t:'التسويق العقاري',s:'0:30',drive:'12gYUpaSAaI3TT4NUtQKRK_MVd-DWvQAu'},
-{k:'re',id:'re-natural-life',t:'تغيير المسار، حياة الطبيعة',s:'0:38',drive:'1xBcnPjNoWzJvvedbCASooJHpNK5xPsy_'},
+{k:'re',id:'re-cad',t:'كاد للاستشارات الهندسية',s:'0:27'},
+{k:'re',id:'re-chalets',t:'شاليهات معنى الهدوء',s:'0:28'},
+{k:'re',id:'re-units',t:'وحدات سكنية مستقلة',s:'0:33'},
+{k:'re',id:'re-land',t:'أرض عقارية',s:'0:54'},
+{k:'re',id:'re-marketing',t:'التسويق العقاري',s:'0:30'},
+{k:'re',id:'re-natural-life',t:'تغيير المسار، حياة الطبيعة',s:'0:38'},
 
-{k:'ai',id:'ai-dates',t:'التمر المحشي باللوز والكراميل',s:'0:10',drive:'1vEMeWg1Xycof6daAK7H1hSlzfSTVVrCQ'},
+{k:'ai',id:'ai-dates',t:'التمر المحشي باللوز والكراميل',s:'0:10'},
 {k:'ai',id:'ai-olive',t:'زيت زيتون السوادي',s:'0:17'},
-{k:'ai',id:'ai-pina',t:'بيناكولادا',s:'0:14',drive:'1-jE54YtxiiyHupPA6HCASgx-yWTdC1RJ'},
+{k:'ai',id:'ai-pina',t:'بيناكولادا',s:'0:14'},
 {k:'ai',id:'ai-pecan',t:'بيكان محامص السوادي',s:'0:20'},
-{k:'ai',id:'ai-plants',t:'جريمة قتل النباتات',s:'0:30',drive:'1QYm9w71WKor5SPL8lH92vm8LEUxSCsh9'},
-{k:'ai',id:'ai-fruits',t:'مكسرات وفواكه مجففة',s:'0:13',drive:'10pnP97j-iaLBsbg2fca34Albuas1cw4R'},
-{k:'ai',id:'ai-desert',t:'اليوم العالمي لمكافحة التصحر',s:'0:37',drive:'1bpfwOA43Wa-0ZQ7_PcmBSv_9ANuHpYoQ'},
-{k:'ai',id:'ai-matcha',t:'آيس ماتشا لاتيه',still:1,drive:'16FcKndSN2XQZafOsgyMCUKqBhpUCZ_j4'},
+{k:'ai',id:'ai-plants',t:'جريمة قتل النباتات',s:'0:30'},
+{k:'ai',id:'ai-fruits',t:'مكسرات وفواكه مجففة',s:'0:13'},
+{k:'ai',id:'ai-desert',t:'اليوم العالمي لمكافحة التصحر',s:'0:37'},
+{k:'ai',id:'ai-matcha',t:'آيس ماتشا لاتيه',s:'0:15'},
 
-{k:'ca',id:'ca-jac',t:'أصحاب جاك عندكم خيارين',s:'0:18',drive:'1saPnpbMfdv5qil9n2C-HNTRqm8vla5Bh'},
-{k:'ca',id:'ca-alternative',t:'ليش الناس تطلب بديل الأصلي؟',s:'0:14',drive:'1eeIjFmYXE7Z1tGJssX0X6uatwvNnpXl7'},
-{k:'ev',id:'ev-franchise',t:'جولة الامتياز التجاري في الباحة وبيشة',s:'0:48',drive:'1Rdt6t57Y6OXEzAOyAARAs2HdfVSczpSU'},
-{k:'ev',id:'ev-event',t:'تغطية فعالية',s:'0:36',drive:'1vj0gBhklpibH_8y9F6CnlYce4eGnpxwL'},
-{k:'md',id:'md-wisdom',t:'لا تتأخر في خلع ضرس العقل',s:'0:51',drive:'1q6Bl9OwpIGHCZMfPEiUfLBmTdPRVlIjV'},
-{k:'md',id:'md-crown',t:'خلع التاج لضرس العقل',still:1,drive:'1cK1reAdoRRPdfaoYCaHTKfMJbcVlQJCM'}];
+{k:'ca',id:'ca-jac',t:'أصحاب جاك عندكم خيارين',s:'0:18'},
+{k:'ca',id:'ca-alternative',t:'ليش الناس تطلب بديل الأصلي؟',s:'0:14'},
+{k:'ev',id:'ev-franchise',t:'جولة الامتياز التجاري في الباحة وبيشة',s:'0:48'},
+{k:'ev',id:'ev-event',t:'تغطية فعالية',s:'0:36'},
+{k:'md',id:'md-wisdom',t:'لا تتأخر في خلع ضرس العقل',s:'0:51'},
+{k:'md',id:'md-crown',t:'خلع التاج لضرس العقل',s:'1:19'}];
 
 const NAV=[['d3','3D','cube'],['mo','موشن\nجرافيك','shape'],['re','التسويق\nالعقاري','home'],['ai','ذكاء\nاصطناعي','spark'],['ca','قطع غيار\nالسيارات','car'],['ev','معارض\nومنتديات','booth'],['md','ريلزات\nطبية','med']];
 /* ============================================================ */
@@ -292,16 +293,29 @@ const NAV=[['d3','3D','cube'],['mo','موشن\nجرافيك','shape'],['re','ا�
 const P={play:'<path d="M8 5.5v13l10.5-6.5z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',r:'<path d="m9 5 7 7-7 7"/>',l:'<path d="m15 5-7 7 7 7"/>',img:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none"/>',
 cube:'<path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/>',shape:'<circle cx="8" cy="8" r="4.5"/><path d="M12.5 12.5h8v8h-8zM15 4l5 5M5 16.5c0 2.5 1.500 4 4 4"/>',home:'<path d="M3.500 11 12 4l8.500 7M5.500 9.500V20h13V9.500M10 20v-5.500h4V20"/>',spark:'<path d="m11 4 1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 15.500v5M16 18h5"/>',car:'<path d="M5 17v-5l1.800-4.500A2 2 0 0 1 8.700 6h6.600a2 2 0 0 1 1.900 1.500L19 12v5M3.500 17h17M7 17v2M17 17v2M5 12h14M8 14.500h.01M16 14.500h.01"/>',booth:'<path d="M4 9.500 5.500 4h13L20 9.500M4 9.500h16M5.500 9.500V20h13V9.500M9 4v5.500M15 4v5.500M8.500 20v-6h7v6"/>',med:'<path d="M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const thumb=w=>`assets/posters/${w.poster||w.id}.jpg`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData;
 
+/* فك ملفات العرض داخل الصفحة فقط */
+const open_=async(src,type,step,signal)=>{
+  const r=await fetch(src,{signal});if(!r.ok)throw new Error(r.status);
+  const all=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(step&&all)step(Math.min(99,Math.round(n/all*100)))}
+  const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}
+  for(let i=0;i<n;i++)b[i]^=(i*31+17^i>>8)&255;
+  return URL.createObjectURL(new Blob([b],{type}));
+};
+
 /* البطاقات */
 for(const el of $$('[data-k]')){
-  el.innerHTML=WORKS.map((w,i)=>w.k!==el.dataset.k?'':`<button class="card ${w.k==='mw'?'wide':''}" data-i="${i}" aria-label="${w.img?'عرض':'تشغيل'}: ${w.t}"><span class="box"><img src="assets/posters/${w.poster||w.id}.jpg" alt="" loading="lazy" decoding="async">${w.still||calm?'':`<video muted loop playsinline preload="none" data-src="assets/previews/${w.id}.mp4"></video>`}<span class="pl">${ic(w.img?'img':'play')}</span></span><span class="cap"><span>${w.t}</span>${w.s?`<small>${w.s}</small>`:''}</span></button>`).join('');
+  el.innerHTML=WORKS.map((w,i)=>w.k!==el.dataset.k?'':`<button class="card ${w.k==='mw'?'wide':''}" data-i="${i}" aria-label="${w.img?'عرض':'تشغيل'}: ${w.t}"><span class="box"><img src="assets/posters/${w.poster||w.id}.jpg" alt="" loading="lazy" decoding="async">${w.still||calm?'':`<video muted loop playsinline preload="none" data-src="assets/p/${w.id}.bin"></video>`}<span class="pl">${ic(w.img?'img':'play')}</span></span><span class="cap"><span>${w.t}</span>${w.s?`<small>${w.s}</small>`:''}</span></button>`).join('');
 }
 /* المعاينات تعمل تلقائيًا وهي ظاهرة فقط */
 const seen=new IntersectionObserver(es=>{for(const e of es){const v=e.target;
-  if(e.isIntersecting){if(!v.src){v.src=v.dataset.src;v.onplaying=()=>v.classList.add('on')}v.play().catch(()=>{})}
+  v.see=e.isIntersecting;
+  if(v.see){if(v.src)v.play().catch(()=>{});
+    else if(!v.busy){v.busy=1;v.onplaying=()=>v.classList.add('on');open_(v.dataset.src,'video/mp4').then(u=>{v.src=u;if(v.see)v.play().catch(()=>{})}).catch(()=>{v.busy=0})}}
   else if(v.src)v.pause()}},{threshold:.35});
 $$('.box video').forEach(v=>seen.observe(v));
 
@@ -340,24 +354,33 @@ const bar=()=>$('#top').classList.toggle('on',scrollY>40);
 addEventListener('scroll',bar,{passive:true});bar();
 
 /* المشغّل */
-const dlg=$('#dlg'),stage=$('#ds');let cur=0;
+const dlg=$('#dlg'),stage=$('#ds');let cur=0,ctl=null,url='';
+const stop=()=>{ctl?.abort();if(url){URL.revokeObjectURL(url);url=''}};
 $('#dx').innerHTML=ic('x');$('#dp').innerHTML=ic('r');$('#dn').innerHTML=ic('l');
 const show=i=>{
   cur=(i+WORKS.length)%WORKS.length;const w=WORKS[cur],fr=document.createElement('div');
   fr.className='fr';fr.style.setProperty('--ra',w.ra||9/16);
-  const poster=`assets/posters/${w.poster||w.id}.jpg`;let m;
-  if(w.img){m=new Image();m.src=poster;m.alt=w.t}
-  else if(w.drive){fr.style.backgroundImage=`url(${poster})`;m=document.createElement('iframe');m.src=`https://drive.google.com/file/d/${w.drive}/preview`;m.allow='autoplay; fullscreen';m.allowFullscreen=true;m.title=w.t}
-  else{m=document.createElement('video');m.src=`assets/videos/${w.id}.mp4`;m.poster=poster;m.controls=m.autoplay=m.playsInline=true}
-  fr.append(m);stage.replaceChildren(fr);
-  $('#dt').textContent=w.t;const a=$('#dl');a.hidden=!w.drive;if(w.drive)a.href=`https://drive.google.com/file/d/${w.drive}/view`;
+  const poster=thumb(w);let m;
+  stop();const job=ctl=new AbortController();
+  const ld=document.createElement('div');ld.className='ld';
+  if(w.k==='gd'||w.img){m=document.createElement('canvas');m.setAttribute('role','img');m.setAttribute('aria-label',w.t);
+    const draw=u=>{const im=new Image();im.onload=()=>{m.width=im.naturalWidth;m.height=im.naturalHeight;m.getContext('2d').drawImage(im,0,0);ld.remove();if(u.startsWith('blob:'))URL.revokeObjectURL(u)};im.src=u};
+    if(w.k==='gd')open_('assets/d/'+w.id+'.bin','image/jpeg',null,job.signal).then(draw).catch(()=>{});else draw(poster)}
+  else{m=document.createElement('video');m.poster=poster;m.controls=m.playsInline=m.disablePictureInPicture=m.disableRemotePlayback=true;m.setAttribute('controlslist','nodownload noremoteplayback');m.preload='auto';m.hidden=true;
+    fr.style.backgroundImage=`url(${poster})`;ld.textContent='جارٍ التحميل…';
+    open_('assets/v/'+w.id+'.bin','video/mp4',p=>ld.textContent=p+'%',job.signal).then(u=>{if(job.signal.aborted)return URL.revokeObjectURL(u);url=u;m.src=u;m.hidden=false;ld.remove();m.play().catch(()=>{})}).catch(()=>{if(!job.signal.aborted)ld.textContent='تعذّر عرض الفيديو، حاول مرة أخرى'})}
+  fr.append(m,ld);stage.replaceChildren(fr);
+  $('#dt').textContent=w.t;
 };
-const shut=()=>{if(!dlg.open)return;dlg.close();stage.replaceChildren()};
+const shut=()=>{if(!dlg.open)return;stop();dlg.close();stage.replaceChildren()};
 const leave=()=>{shut();if(history.state?.play)history.back()};
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;show(+c.dataset.i);dlg.showModal();history.pushState({play:1},'')});
 $('#dx').onclick=leave;$('#dp').onclick=()=>show(cur-1);$('#dn').onclick=()=>show(cur+1);
 stage.onclick=e=>{if(e.target===stage)leave()};
 dlg.addEventListener('cancel',e=>{e.preventDefault();leave()});
+/* منع الحفظ والسحب */
+for(const ev of ['contextmenu','dragstart'])document.addEventListener(ev,e=>{if(e.target.closest('img,video,canvas,.card,.me,dialog'))e.preventDefault()});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['KeyS','KeyP'].includes(e.code))e.preventDefault()});
 addEventListener('popstate',shut); /* زر الرجوع في الجوال يغلق الفيديو */
 }
 </script>
