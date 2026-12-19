@@ -112,6 +112,10 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 .case .card:nth-child(2) .box{aspect-ratio:1600/711}
 .case .card:nth-child(3) .box{aspect-ratio:2558/1318}
 .case .cap{position:absolute;inset:auto 0 0;padding:0 18px 18px 74px;justify-content:start;z-index:1;pointer-events:none}
+.pj{padding:0 var(--gut);margin:0 0 14px;font-size:clamp(18px,1.7vw,23px);font-weight:700;color:var(--or)}
+.case+.pj{margin-top:clamp(38px,4.5vw,64px)}
+.cz .card:nth-child(2) .box{aspect-ratio:2557/1316}
+.cz .card:nth-child(3) .box{aspect-ratio:2550/1128}
 .case .box::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(10,5,3,.85));z-index:1}
 
 /* الأقسام الصغيرة */
@@ -199,7 +203,10 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 
 <section class="sec d3" id="d3">
   <div class="flute"><i></i></div>
-  <div class="hd"><div><h2>3D</h2><p>عطر AURUVIA: من المجسّم الخام داخل Blender إلى الإعلان النهائي.</p></div></div>
+  <div class="hd"><div><h2>3D</h2><p>من المجسّم الخام داخل Blender إلى الإعلان النهائي.</p></div></div>
+  <h3 class="pj">بسكويت CRUNZA</h3>
+  <div class="case cz" data-k="d3c"></div>
+  <h3 class="pj">عطر AURUVIA</h3>
   <div class="case" data-k="d3"></div>
 </section>
 
@@ -253,6 +260,9 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
    still:1 تعني أن العمل ليس له معاينة متحركة
    ============================================================ */
 const WORKS=[
+{k:'d3c',id:'3d-crunza',t:'الإعلان النهائي',s:'0:09'},
+{k:'d3c',id:'3d-crunza-clay',t:'من المجسّم الخام إلى الإخراج',img:1,still:1,ra:2557/1316},
+{k:'d3c',id:'3d-crunza-breakdown',t:'كواليس المشهد داخل Blender',s:'0:06',ra:2550/1128},
 {k:'d3',id:'3d-auruvia',t:'الإعلان النهائي',s:'0:10'},
 {k:'d3',id:'3d-clay',t:'من المجسّم الخام إلى الإخراج',img:1,still:1,ra:1600/711},
 {k:'d3',id:'3d-breakdown',t:'كواليس المشهد داخل Blender',s:'1:21',ra:2558/1318,poster:'3d-viewport'},
