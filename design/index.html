@@ -150,6 +150,17 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 
 .gd:not(.live) .glow i,.gd:not(.live) .card::after{animation-play-state:paused}
 
+/* ماذا أقدّم */
+.offer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center;padding-inline:var(--gut)}
+.offer h2{text-wrap:balance;font-size:clamp(28px,3.6vw,46px);line-height:1.55}
+.offer p{color:#5b4d47}
+.ofh p{margin-top:12px;font-size:clamp(17px,1.5vw,20px);max-width:34ch}
+.offer ul{list-style:none;margin:0;padding:0}
+.offer li{display:flex;align-items:center;gap:20px;padding:clamp(18px,2vw,26px) 0;border-top:1.5px solid rgba(21,13,10,.16)}
+.offer li:first-child{border-top:0}
+.offer li .i{width:58px;height:58px;padding:15px;border-radius:50%;color:var(--or);box-shadow:0 0 0 2.5px var(--or)}
+.offer h3{font-size:clamp(19px,1.7vw,23px);font-weight:700;line-height:1.5}
+
 /* التواصل */
 .call{text-align:center;padding:clamp(80px,11vw,150px) var(--gut) 40px}
 .call .flute{--a:-9%;--b:9%}
@@ -185,6 +196,7 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
  .ar{display:none}
 }
 @media(max-width:760px){
+ .offer{grid-template-columns:minmax(0,1fr)}
  .hero{display:block;min-height:0;padding:0 20px 44px}
  .hero .flute{--a:-14%;--b:10%;opacity:.3}
  .me{position:relative;width:auto;margin:0 -20px;padding-top:46px;height:calc(46px + min(108vw,56svh));-webkit-mask:linear-gradient(transparent 46px,#000 110px,#000 62%,transparent 99%);mask:linear-gradient(transparent 46px,#000 110px,#000 62%,transparent 99%)}
@@ -260,6 +272,15 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
   <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="hd"><h2><span>تصاميم</span> <bdi>Social Media</bdi></h2></div>
   <div class="flow" id="flow" data-k="gd"></div>
+</section>
+
+<section class="sec paper offer" id="offer">
+  <div class="ofh"><h2>إيش اللي أقدر أقدّمه لك؟</h2><p>من التصميم إلى الفيديو، كل محتواك من مكان واحد.</p></div>
+  <ul>
+    <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 15.500l4.500-4.500 4 4 2.500-2.500 5 4.500"/><circle cx="15" cy="8.500" r="1.400"/></svg><div><h3>تصاميم سوشيال ميديا</h3><p>منشورات وإعلانات بهوية علامتك.</p></div></li>
+    <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="12" r="4.500"/><path d="M3 8h6M2 12h7M3 16h6"/></svg><div><h3>ستوري بورد وموشن جرافيك</h3><p>نصك يتحوّل إلى مشاهد متحركة.</p></div></li>
+    <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 5h17v14h-17zM10 9.200v5.600l4.800-2.800z"/></svg><div><h3>مونتاج وإخراج</h3><p>فيديو متكامل بجودة عالية.</p></div></li>
+  </ul>
 </section>
 
 <section class="sec call" id="call">
