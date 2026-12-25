@@ -127,16 +127,28 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 .trio .pl{background:#150703;color:#fff;box-shadow:none}.trio .card:hover .pl{background:#fff;color:var(--or)}
 
 /* التصاميم */
-.gd{background:radial-gradient(90% 56% at 50% 106%,#ff7a2e 0,#ff5500 34%,rgba(182,58,0,.62) 62%,transparent 100%),#0a0706;padding-block:clamp(56px,6vw,84px) clamp(60px,6vw,84px)}
-.gd .hd{margin-bottom:clamp(14px,2vw,26px)}
-.ring{--c:300px;position:relative;height:calc(var(--c)*2.12);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.ring.grab{cursor:grabbing}
-.ring::before{content:"";position:absolute;left:50%;bottom:-6%;width:calc(var(--c)*2.6);height:calc(var(--c)*.9);translate:-50% 0;background:radial-gradient(closest-side,rgba(10,5,3,.8),transparent);pointer-events:none}
-.ring .card{position:absolute;left:50%;top:50%;width:var(--c);margin:calc(var(--c)/-2) 0 0 calc(var(--c)/-2);cursor:inherit;will-change:transform,opacity}
-.ring .box{aspect-ratio:1;border-radius:calc(var(--c)*.085);box-shadow:0 18px 44px rgba(10,5,3,.42)}
-.ring .card:focus-visible{outline:0}.ring .card:focus-visible .box{outline:3px solid #fff;outline-offset:3px}
-.ring .card:hover img{transform:none}
-.ring .cap,.ring .pl{display:none}
+@property --an{syntax:"<angle>";inherits:false;initial-value:0deg}
+.gd{background:#0a0706;padding-block:clamp(60px,6.5vw,92px) clamp(64px,7vw,100px)}
+.gd .hd{justify-content:center;text-align:center;margin-bottom:clamp(26px,3.4vw,46px)}
+.gd h2 span{color:var(--or)}
+.gd>.glow{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.glow i{position:absolute;width:max(56vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--g),transparent);animation:roam 13s ease-in-out infinite alternate}
+.glow i:nth-child(1){--g:rgba(255,85,0,.62);left:-22%;bottom:-46%;--x:78vw;--y:-6%}
+.glow i:nth-child(2){--g:rgba(255,140,60,.4);right:-20%;top:-48%;--x:-66vw;--y:10%;animation-duration:17s}
+.glow i:nth-child(3){--g:rgba(150,40,8,.6);right:-14%;bottom:-40%;--x:-34vw;--y:-34%;animation-duration:21s}
+@keyframes roam{to{transform:translate3d(var(--x),var(--y),0)}}
+.flow{--c:300px;height:calc(var(--c)*1.16);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.flow.grab{cursor:grabbing}
+.flow .card{position:absolute;left:50%;top:0;width:var(--c);margin-left:calc(var(--c)/-2);cursor:inherit;--f:0}
+.flow .box{aspect-ratio:1;border-radius:calc(var(--c)*.035)}
+.flow .card::before{content:"";position:absolute;inset:0;border-radius:calc(var(--c)*.035);box-shadow:0 0 calc(var(--c)*.09) rgba(255,236,224,.5);opacity:var(--f)}
+.flow .card::after{content:"";position:absolute;inset:-2px;border-radius:calc(var(--c)*.035 + 2px);padding:2.5px;opacity:var(--f);background:conic-gradient(from var(--an),#fff 0 8%,rgba(255,255,255,.28) 26% 40%,#fff 50% 58%,rgba(255,255,255,.28) 76% 90%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 4s linear infinite;pointer-events:none}
+@keyframes spin{to{--an:360deg}}
+.flow .card:focus-visible{outline:0}.flow .card:focus-visible .box{outline:3px solid #fff;outline-offset:5px}
+.flow .card:hover img{transform:none}
+.flow .cap,.flow .pl{display:none}
+
+.gd:not(.live) .glow i,.gd:not(.live) .card::after{animation-play-state:paused}
 
 /* التواصل */
 .call{text-align:center;padding:clamp(80px,11vw,150px) var(--gut) 40px}
@@ -247,8 +259,9 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 </section>
 
 <section class="sec gd" id="gd">
-  <div class="hd"><h2>تصاميم <bdi>Social Media</bdi></h2></div>
-  <div class="ring" id="ring" data-k="gd"></div>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="hd"><h2><span>تصاميم</span> <bdi>Social Media</bdi></h2></div>
+  <div class="flow" id="flow" data-k="gd"></div>
 </section>
 
 <section class="sec call" id="call">
@@ -421,35 +434,43 @@ document.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)re
 $('#dx').onclick=leave;$('#dp').onclick=()=>show(cur-1);$('#dn').onclick=()=>show(cur+1);
 stage.onclick=e=>{if(e.target===stage)leave()};
 dlg.addEventListener('cancel',e=>{e.preventDefault();leave()});
-/* حلقة التصاميم: تدور وحدها، وتُسحب باليد، والضغط يفتح التصميم */
+/* عرض التصاميم: الأوسط واضح والجوانب مضبّبة، يتقدّم وحده ويُسحب باليد، والضغط على الأوسط يفتحه */
 {
-  const ring=$('#ring'),cs=[...ring.children],n=cs.length,T=Math.PI*2;
-  let rx=0,ry=0,pos=0,to=0,vel=0,last=0,wait=0,raf=0,vis=false,over=false,down=null,moved=false;
-  const draw=()=>cs.forEach((c,i)=>{const a=(i-pos)/n*T,d=(Math.cos(a)+1)/2,s=.56+.44*d;
-    c.style.transform=`translate3d(${(Math.sin(a)*rx).toFixed(2)}px,${(Math.cos(a)*ry).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
-    c.style.opacity=(.3+.7*Math.min(1,d*1.35)).toFixed(3);c.style.zIndex=Math.round(d*1000)});
+  const flow=$('#flow'),cs=[...flow.children],n=cs.length,HOLD=1.7;
+  let c=300,gap=290,pos=0,to=0,vel=0,last=0,wait=0,raf=0,vis=false,over=false,down=null,moved=false,drawn=NaN;
+  const off=(i,p)=>((i-p)%n+n*1.5)%n-n/2;
+  const draw=()=>{if(drawn===pos)return;drawn=pos;cs.forEach((el,i)=>{
+    const o=off(i,pos),a=Math.abs(o),m=Math.min(1,a),s=el.style,show=a<3.6;
+    s.opacity=show?Math.min(1,(3.6-a)*2).toFixed(3):0;s.pointerEvents=show?'':'none';
+    s.zIndex=100-Math.round(a*10);
+    s.transform=`translate(${(o*gap).toFixed(1)}px,${(c*(.055*m+.018*a*a)).toFixed(1)}px) rotate(${(o*3.6).toFixed(2)}deg) scale(${(1-.1*m).toFixed(4)})`;
+    s.filter=show&&m>.01?`blur(${(m*c*.0085).toFixed(2)}px) brightness(${(1-.42*m).toFixed(3)})`:'none';
+    s.setProperty('--f',Math.max(0,1-m*2.4).toFixed(3))})};
   const tick=t=>{
     raf=0;const dt=Math.min(.034,(t-last)/1000||.016);last=t;
     if(!down?.drag){
-      if(calm||over||dlg.open||ring.querySelector(':focus-visible'))wait=0;else if((wait+=dt)>1.25){wait=0;to--}
-      vel+=((to-pos)*46-vel*13.5)*dt;pos+=vel*dt;
+      if(calm||over||dlg.open||flow.querySelector(':focus-visible'))wait=0;else if((wait+=dt)>HOLD+.5){wait=0;to++}
+      vel+=((to-pos)*150-vel*23)*dt;pos+=vel*dt;
+      if(Math.abs(to-pos)<.0008&&Math.abs(vel)<.004){pos=to;vel=0}
     }
     draw();if(vis)raf=requestAnimationFrame(tick)};
-  const size=()=>{const W=ring.clientWidth,c=Math.min(W*.46,340,Math.max(200,innerHeight*.325));ring.style.setProperty('--c',c+'px');
-    rx=Math.min(W/2-c*.42,c*1.5);ry=c*.6;draw()};
-  new ResizeObserver(size).observe(ring);
-  new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(tick)}).observe(ring);
-  ring.addEventListener('pointerover',e=>{over=e.pointerType==='mouse'&&e.target.closest('.card')?.style.zIndex>950}); /* تتوقف فقط والماوس على البطاقة الأمامية */
-  ring.addEventListener('pointerleave',()=>{over=false});
-  ring.addEventListener('pointerdown',e=>{if(e.button)return;moved=false;down={x:e.clientX,p:pos,drag:false,lx:e.clientX,lt:e.timeStamp,v:0}});
-  ring.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;
-    if(!down.drag){if(Math.abs(dx)<8)return;down.drag=moved=true;ring.setPointerCapture(e.pointerId);ring.classList.add('grab')}
-    const k=rx*T/n;down.v=(e.clientX-down.lx)/k/Math.max(8,e.timeStamp-down.lt);down.lx=e.clientX;down.lt=e.timeStamp;pos=down.p-dx/k});
-  const up=()=>{if(!down)return;if(down.drag){to=Math.round(pos-down.v*220);vel=0;wait=0}down=null;ring.classList.remove('grab')};
-  ring.addEventListener('pointerup',up);ring.addEventListener('pointercancel',up);
-  ring.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false}},true);
-  /* لوحة المفاتيح: التصميم المحدد يأتي إلى الأمام */
-  ring.addEventListener('focusin',e=>{const i=cs.indexOf(e.target);if(i<0||!e.target.matches(':focus-visible'))return;to=Math.round(pos);to+=((i-to)%n+n*1.5)%n-n/2});
+  const size=()=>{c=Math.round(Math.min(flow.clientWidth*.6,460,Math.max(210,innerHeight*.52)));gap=c*.965;flow.style.setProperty('--c',c+'px');drawn=NaN;draw()};
+  new ResizeObserver(size).observe(flow);
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;flow.closest('section').classList.toggle('live',vis);if(vis&&!raf)raf=requestAnimationFrame(tick)}).observe(flow);
+  flow.addEventListener('pointerover',e=>{over=e.pointerType==='mouse'&&cs.indexOf(e.target.closest('.card'))===((to%n)+n)%n});
+  flow.addEventListener('pointerleave',()=>{over=false});
+  flow.addEventListener('pointerdown',e=>{if(e.button)return;moved=false;down={x:e.clientX,p:pos,drag:false,lx:e.clientX,lt:e.timeStamp,v:0}});
+  flow.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;
+    if(!down.drag){if(Math.abs(dx)<8)return;down.drag=moved=true;flow.setPointerCapture(e.pointerId);flow.classList.add('grab')}
+    down.v=(e.clientX-down.lx)/gap/Math.max(8,e.timeStamp-down.lt);down.lx=e.clientX;down.lt=e.timeStamp;pos=down.p-dx/gap});
+  const up=()=>{if(!down)return;if(down.drag){to=Math.round(pos-down.v*200);vel=0;wait=0}down=null;flow.classList.remove('grab')};
+  flow.addEventListener('pointerup',up);flow.addEventListener('pointercancel',up);addEventListener('pointerup',up);
+  flow.addEventListener('click',e=>{
+    if(moved){e.stopPropagation();moved=false;return}
+    const i=cs.indexOf(e.target.closest('.card')),o=i<0?0:Math.round(off(i,to));
+    if(o){e.stopPropagation();to+=o;wait=0}},true); /* الضغط على بطاقة جانبية يحضرها إلى الوسط */
+  /* لوحة المفاتيح: التصميم المحدد يأتي إلى الوسط */
+  flow.addEventListener('focusin',e=>{const i=cs.indexOf(e.target);if(i>=0&&e.target.matches(':focus-visible'))to+=Math.round(off(i,to))});
 }
 
 /* منع الحفظ والسحب */
