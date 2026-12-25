@@ -127,9 +127,16 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 .trio .pl{background:#150703;color:#fff;box-shadow:none}.trio .card:hover .pl{background:#fff;color:var(--or)}
 
 /* التصاميم */
-.gal{display:grid;align-items:start;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.4vw,32px) clamp(12px,1.5vw,20px);padding:0 var(--gut)}
-.gal .box{aspect-ratio:1;border-radius:16px;background:#dfe6ee}
-.gal .pl{opacity:0;transition:opacity .25s,transform .35s var(--ease)}.gal .card:hover .pl{opacity:1}
+.gd{background:radial-gradient(90% 56% at 50% 106%,#ff7a2e 0,#ff5500 34%,rgba(182,58,0,.62) 62%,transparent 100%),#0a0706;padding-block:clamp(56px,6vw,84px) clamp(60px,6vw,84px)}
+.gd .hd{margin-bottom:clamp(14px,2vw,26px)}
+.ring{--c:300px;position:relative;height:calc(var(--c)*2.12);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ring.grab{cursor:grabbing}
+.ring::before{content:"";position:absolute;left:50%;bottom:-6%;width:calc(var(--c)*2.6);height:calc(var(--c)*.9);translate:-50% 0;background:radial-gradient(closest-side,rgba(10,5,3,.8),transparent);pointer-events:none}
+.ring .card{position:absolute;left:50%;top:50%;width:var(--c);margin:calc(var(--c)/-2) 0 0 calc(var(--c)/-2);cursor:inherit;will-change:transform,opacity}
+.ring .box{aspect-ratio:1;border-radius:calc(var(--c)*.085);box-shadow:0 18px 44px rgba(10,5,3,.42)}
+.ring .card:focus-visible{outline:0}.ring .card:focus-visible .box{outline:3px solid #fff;outline-offset:3px}
+.ring .card:hover img{transform:none}
+.ring .cap,.ring .pl{display:none}
 
 /* التواصل */
 .call{text-align:center;padding:clamp(80px,11vw,150px) var(--gut) 40px}
@@ -166,8 +173,6 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
  .top nav a:not(.btn){display:none}
  .trio{grid-template-columns:minmax(0,1fr);gap:48px}
  .ar{display:none}
- .gal{grid-template-columns:repeat(2,minmax(0,1fr))}
- .gal .cap{font-size:14.5px}
 }
 @media(max-width:760px){
  .hero{display:block;min-height:0;padding:0 20px 44px}
@@ -241,9 +246,9 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
   </div>
 </section>
 
-<section class="sec paper" id="gd">
-  <div class="hd"><div><h2>تصاميم جرافيك</h2><p>تصاميم سوشيال ميديا لمستشفى الدكتور هاشم العراقي النموذجي.</p></div></div>
-  <div class="gal" data-k="gd"></div>
+<section class="sec gd" id="gd">
+  <div class="hd"><h2>تصاميم <bdi>Social Media</bdi></h2></div>
+  <div class="ring" id="ring" data-k="gd"></div>
 </section>
 
 <section class="sec call" id="call">
@@ -325,7 +330,7 @@ const WORKS=[
 {k:'gd',id:'ask-doctor',t:'اسأل والطبيب يجيب',img:1,still:1,ra:1},
 {k:'gd',id:'friday',t:'عناية من أول لحظة',img:1,still:1,ra:1}];
 
-const NAV=[['d3','3D','cube'],['mo','موشن\nجرافيك','shape'],['re','التسويق\nالعقاري','home'],['ai','ذكاء\nاصطناعي','spark'],['ca','قطع غيار\nالسيارات','car'],['ev','معارض\nومنتديات','booth'],['md','ريلزات\nطبية','med'],['gd','تصاميم\nجرافيك','pen']];
+const NAV=[['d3','3D','cube'],['mo','موشن\nجرافيك','shape'],['re','التسويق\nالعقاري','home'],['ai','ذكاء\nاصطناعي','spark'],['ca','قطع غيار\nالسيارات','car'],['ev','معارض\nومنتديات','booth'],['md','ريلزات\nطبية','med'],['gd','Social\nMedia','pen']];
 /* ============================================================ */
 
 const P={pen:'<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',r:'<path d="m9 5 7 7-7 7"/>',l:'<path d="m15 5-7 7 7 7"/>',img:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none"/>',
@@ -416,6 +421,37 @@ document.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)re
 $('#dx').onclick=leave;$('#dp').onclick=()=>show(cur-1);$('#dn').onclick=()=>show(cur+1);
 stage.onclick=e=>{if(e.target===stage)leave()};
 dlg.addEventListener('cancel',e=>{e.preventDefault();leave()});
+/* حلقة التصاميم: تدور وحدها، وتُسحب باليد، والضغط يفتح التصميم */
+{
+  const ring=$('#ring'),cs=[...ring.children],n=cs.length,T=Math.PI*2;
+  let rx=0,ry=0,pos=0,to=0,vel=0,last=0,wait=0,raf=0,vis=false,over=false,down=null,moved=false;
+  const draw=()=>cs.forEach((c,i)=>{const a=(i-pos)/n*T,d=(Math.cos(a)+1)/2,s=.56+.44*d;
+    c.style.transform=`translate3d(${(Math.sin(a)*rx).toFixed(2)}px,${(Math.cos(a)*ry).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+    c.style.opacity=(.3+.7*Math.min(1,d*1.35)).toFixed(3);c.style.zIndex=Math.round(d*1000)});
+  const tick=t=>{
+    raf=0;const dt=Math.min(.034,(t-last)/1000||.016);last=t;
+    if(!down?.drag){
+      if(calm||over||dlg.open||ring.querySelector(':focus-visible'))wait=0;else if((wait+=dt)>1.25){wait=0;to--}
+      vel+=((to-pos)*46-vel*13.5)*dt;pos+=vel*dt;
+    }
+    draw();if(vis)raf=requestAnimationFrame(tick)};
+  const size=()=>{const W=ring.clientWidth,c=Math.min(W*.46,340,Math.max(200,innerHeight*.325));ring.style.setProperty('--c',c+'px');
+    rx=Math.min(W/2-c*.42,c*1.5);ry=c*.6;draw()};
+  new ResizeObserver(size).observe(ring);
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(tick)}).observe(ring);
+  ring.addEventListener('pointerover',e=>{over=e.pointerType==='mouse'&&e.target.closest('.card')?.style.zIndex>950}); /* تتوقف فقط والماوس على البطاقة الأمامية */
+  ring.addEventListener('pointerleave',()=>{over=false});
+  ring.addEventListener('pointerdown',e=>{if(e.button)return;moved=false;down={x:e.clientX,p:pos,drag:false,lx:e.clientX,lt:e.timeStamp,v:0}});
+  ring.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;
+    if(!down.drag){if(Math.abs(dx)<8)return;down.drag=moved=true;ring.setPointerCapture(e.pointerId);ring.classList.add('grab')}
+    const k=rx*T/n;down.v=(e.clientX-down.lx)/k/Math.max(8,e.timeStamp-down.lt);down.lx=e.clientX;down.lt=e.timeStamp;pos=down.p-dx/k});
+  const up=()=>{if(!down)return;if(down.drag){to=Math.round(pos-down.v*220);vel=0;wait=0}down=null;ring.classList.remove('grab')};
+  ring.addEventListener('pointerup',up);ring.addEventListener('pointercancel',up);
+  ring.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false}},true);
+  /* لوحة المفاتيح: التصميم المحدد يأتي إلى الأمام */
+  ring.addEventListener('focusin',e=>{const i=cs.indexOf(e.target);if(i<0||!e.target.matches(':focus-visible'))return;to=Math.round(pos);to+=((i-to)%n+n*1.5)%n-n/2});
+}
+
 /* منع الحفظ والسحب */
 for(const ev of ['contextmenu','dragstart'])document.addEventListener(ev,e=>{if(e.target.closest('img,video,canvas,.card,.me,dialog'))e.preventDefault()});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['KeyS','KeyP'].includes(e.code))e.preventDefault()});
