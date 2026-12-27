@@ -207,6 +207,9 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
  .fit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
  .rail .card{flex-basis:clamp(230px,20.5vw,285px)}
  .fit+.pair{padding-top:34px}
+ .pair .card:only-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:center;gap:clamp(24px,3.4vw,52px)}
+ .pair .card:only-child .cap{display:block;padding:0;font-size:clamp(22px,2.3vw,30px);font-weight:700}
+ .pair .card:only-child .cap small{display:block;text-align:right;font-size:16px;margin-top:6px}
 }
 @media(max-width:899px){
  .top nav a:not(.btn){display:none}
@@ -350,7 +353,6 @@ const WORKS=[
 {k:'mo',id:'mo-permit',t:'رحلة رخصة البناء مع كاد',s:'0:17'},
 {k:'mo',id:'mo-careful',t:'خلك حذر',s:'0:17'},
 {k:'mw',id:'mo-mosque',t:'ترشيد استهلاك الكهرباء في المسجد',s:'1:03',ra:16/9},
-{k:'mw',id:'mo-marriage',t:'العلاقة الزوجية',s:'1:00',ra:16/9},
 
 {k:'re',id:'re-cad',t:'كاد للاستشارات الهندسية',s:'0:27'},
 {k:'re',id:'re-chalets',t:'شاليهات معنى الهدوء',s:'0:28'},
