@@ -172,7 +172,7 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 /* أفضل الأعمال */
 .best{padding-bottom:clamp(48px,6vw,88px)}
 .cap i{display:block;font-style:normal;font-weight:400;font-size:13.5px;opacity:.75}
-.sq .box{aspect-ratio:1}.sq+.rail{margin-top:26px}
+.sq .box{aspect-ratio:1}.rail+.sq{margin-top:26px}
 
 /* زر واتساب الثابت */
 .wa{position:fixed;z-index:15;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 20px 8px 16px;border-radius:99px;background:#25d366;color:#06240f;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .3s var(--ease),visibility .3s}
@@ -257,8 +257,8 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 
 <section class="sec best" id="best">
   <div class="hd"><h2>أفضل الأعمال</h2></div>
-  <div class="rail fit sq" data-best="d"></div>
   <div class="rail fit" data-best="v"></div>
+  <div class="rail fit sq" data-best="d"></div>
 </section>
 
 <section class="sec paper offer" id="offer">
