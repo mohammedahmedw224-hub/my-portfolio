@@ -150,15 +150,6 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 .cap i{display:block;font-style:normal;font-weight:400;font-size:13.5px;opacity:.75}
 .sq .box{aspect-ratio:1}.sq+.rail{margin-top:26px}
 
-/* كيف نبدأ */
-.start{padding-inline:var(--gut)}
-.sth p{margin-top:8px;font-size:clamp(17px,1.5vw,20px)}
-.start ol{list-style:none;counter-reset:s;margin:clamp(28px,3.6vw,48px) 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.4vw,52px)}
-.start li{counter-increment:s;border-top:2px solid #150703;padding-top:16px}
-.start li::before{content:counter(s);display:block;font-size:clamp(44px,4.6vw,64px);font-weight:800;line-height:1.2;margin-bottom:8px}
-.start h3{font-size:clamp(20px,1.8vw,24px);font-weight:700;line-height:1.5}
-.start .btn{background:#150703;color:#fff}.start .btn:hover{background:#fff;color:#150703}
-
 /* زر واتساب الثابت */
 .wa{position:fixed;z-index:15;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 20px 8px 16px;border-radius:99px;background:#25d366;color:#06240f;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .3s var(--ease),visibility .3s}
 .wa.on{opacity:1;visibility:visible;transform:none}
@@ -200,10 +191,6 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 }
 @media(max-width:760px){
  .offer{grid-template-columns:minmax(0,1fr)}
- .start ol{grid-template-columns:minmax(0,1fr);gap:0}
- .start li{display:grid;grid-template-columns:52px minmax(0,1fr);padding:18px 0}
- .start li::before{grid-row:span 2;margin:0;line-height:1.1}
- .start .btn{width:100%}
  .hero{display:block;min-height:0;padding:0 20px 44px}
  .hero .flute{--a:-14%;--b:10%;opacity:.3}
  .me{position:relative;width:auto;margin:0 -20px;padding-top:46px;height:calc(46px + min(108vw,56svh));-webkit-mask:linear-gradient(transparent 46px,#000 110px,#000 62%,transparent 99%);mask:linear-gradient(transparent 46px,#000 110px,#000 62%,transparent 99%)}
@@ -255,16 +242,6 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
     <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="12" r="4.500"/><path d="M3 8h6M2 12h7M3 16h6"/></svg><div><h3>موشن جرافيك</h3><p>أحرّك المشاهد بلمسة فنية خاصة.</p></div></li>
     <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 5h17v14h-17zM10 9.200v5.600l4.800-2.800z"/></svg><div><h3>مونتاج وإخراج</h3><p>فيديو متكامل بجودة عالية.</p></div></li>
   </ul>
-</section>
-
-<section class="sec orange start" id="start">
-  <div class="sth"><h2>فكرتك تستاهل تنشاف</h2><p>ما يحتاج تكون جاهزة. احكِها لي كما هي، وخلّ الباقي عليّ.</p></div>
-  <ol>
-    <li><h3>احكِ لي فكرتك</h3><p>رسالة واتساب تكفي، حتى لو الفكرة لسه في بدايتها.</p></li>
-    <li><h3>كل شيء واضح من البداية</h3><p>تعرف السعر ومدة التسليم قبل ما نبدأ.</p></li>
-    <li><h3>تشوفه قبل ما ينشاف</h3><p>أنفّذ العمل، وتراجعه معي قبل التسليم النهائي.</p></li>
-  </ol>
-  <a class="btn" href="https://wa.me/967773934035" target="_blank" rel="noopener">احكِ لي فكرتك</a>
 </section>
 
 <nav class="path" id="works" aria-label="أقسام الأعمال"><div class="wave" id="wave"></div></nav>
