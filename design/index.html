@@ -99,9 +99,9 @@ h2{font-size:clamp(30px,4.2vw,54px);font-weight:800;line-height:1.25}
 .rail .card{flex:0 0 clamp(205px,58vw,285px);scroll-snap-align:start}
 .card{display:block;width:100%}
 .box{position:relative;display:block;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#1d1310;isolation:isolate}
-.box img,.box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
-.box video{opacity:0;transition:opacity .5s,transform .9s var(--ease)}.box video.on{opacity:1}
-.card:hover img,.card:hover video{transform:scale(1.045)}
+.box img,.box .vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.box .vd{opacity:0;transition:opacity .5s,transform .9s var(--ease)}.box .vd.on{opacity:1}
+.card:hover img,.card:hover .vd{transform:scale(1.045)}
 .pl{position:absolute;left:12px;bottom:12px;width:46px;height:46px;border-radius:50%;background:var(--paper);color:var(--or);display:grid;place-items:center;box-shadow:0 0 0 2px var(--or);transition:background .25s,color .25s,transform .35s var(--ease);z-index:2}
 .pl .i{fill:currentColor;width:22px;height:22px}
 .card:hover .pl{background:var(--or);color:#fff;transform:scale(1.1)}
@@ -198,9 +198,8 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:f
 .stage{display:grid;place-items:center;padding:0 14px}
 .fr{position:relative;width:min(100%,calc((100svh - 160px)*var(--ra)));aspect-ratio:var(--ra);border-radius:16px;overflow:hidden;background:#150d0a center/cover}
 .ld{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:22px;background:rgba(10,7,6,.55)}.ld:empty{display:none}
-.fr video,.fr canvas{position:absolute;inset:0;width:100%;height:100%}
-.fr video[hidden]{display:none}
-.fr video,.fr canvas{object-fit:contain;background:#000}
+.fr .vd,.fr canvas{position:absolute;inset:0;width:100%;height:100%}
+.fr canvas{object-fit:contain;background:#000}
 .ft{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));min-height:74px}
 @media print{body{display:none}}
 
@@ -417,17 +416,23 @@ const open_=async(src,type,step,signal)=>{
   return URL.createObjectURL(new Blob([b],{type}));
 };
 
+/* الفيديو داخل طبقة مغلقة حتى لا تجده إضافات التحميل */
+const veil=(h,v,fit)=>{const s=h.attachShadow({mode:'closed'}),c=document.createElement('style');
+  c.textContent='video{display:block;width:100%;height:100%;object-fit:'+fit+';-webkit-touch-callout:none}video[hidden]{display:none}';s.append(c,v);return h};
+
 /* البطاقات */
-const card=(w,i)=>`<button class="card ${w.k==='mw'?'wide':''}" data-i="${i}" aria-label="${w.img?'عرض':'تشغيل'}: ${w.t}"><span class="box"><img src="${thumb(w)}" alt="" loading="lazy" decoding="async">${w.still||calm?'':`<video muted loop playsinline preload="none" data-src="../assets/p/${w.id}.bin"></video>`}<span class="pl">${ic(w.img?'img':'play')}</span></span><span class="cap"><span>${w.t}${w.n?`<i>${w.n}</i>`:''}</span>${w.s?`<small>${w.s}</small>`:''}</span></button>`;
+const card=(w,i)=>`<button class="card ${w.k==='mw'?'wide':''}" data-i="${i}" aria-label="${w.img?'عرض':'تشغيل'}: ${w.t}"><span class="box"><img src="${thumb(w)}" alt="" loading="lazy" decoding="async">${w.still||calm?'':`<span class="vd" data-src="../assets/p/${w.id}.bin"></span>`}<span class="pl">${ic(w.img?'img':'play')}</span></span><span class="cap"><span>${w.t}${w.n?`<i>${w.n}</i>`:''}</span>${w.s?`<small>${w.s}</small>`:''}</span></button>`;
 for(const el of $$('[data-k]'))el.innerHTML=WORKS.map((w,i)=>w.k!==el.dataset.k?'':card(w,i)).join('');
 for(const el of $$('[data-best]'))el.innerHTML=BEST[el.dataset.best].map(([id,t,n])=>{const i=WORKS.findIndex(w=>w.id===id);return i<0?'':card({...WORKS[i],t,n},i)}).join('');
 /* المعاينات تعمل تلقائيًا وهي ظاهرة فقط */
-const seen=new IntersectionObserver(es=>{for(const e of es){const v=e.target;
-  v.see=e.isIntersecting;
-  if(v.see){if(v.src)v.play().catch(()=>{});
-    else if(!v.busy){v.busy=1;v.onplaying=()=>v.classList.add('on');open_(v.dataset.src,'video/mp4').then(u=>{v.src=u;if(v.see)v.play().catch(()=>{})}).catch(()=>{v.busy=0})}}
-  else if(v.src)v.pause()}},{threshold:.35});
-$$('.box video').forEach(v=>seen.observe(v));
+const vids=new WeakMap();
+const seen=new IntersectionObserver(es=>{for(const e of es){const h=e.target;let v=vids.get(h);
+  if(!e.isIntersecting){if(v){v.see=false;if(v.src)v.pause()}continue}
+  if(!v){v=document.createElement('video');v.muted=v.loop=v.playsInline=v.disablePictureInPicture=v.disableRemotePlayback=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.onplaying=()=>h.classList.add('on');vids.set(h,v);veil(h,v,'cover')}
+  v.see=true;
+  if(v.src)v.play().catch(()=>{});
+  else if(!v.busy){v.busy=true;open_(h.dataset.src,'video/mp4').then(u=>{v.src=u;if(v.see)v.play().catch(()=>{})}).catch(()=>{v.busy=false})}}},{threshold:.35});
+$$('.box .vd').forEach(h=>seen.observe(h));
 
 /* أسهم الأشرطة */
 for(const ar of $$('.ar')){
@@ -479,9 +484,10 @@ const show=i=>{
   if(w.k==='gd'||w.img){m=document.createElement('canvas');m.setAttribute('role','img');m.setAttribute('aria-label',w.t);
     const draw=u=>{const im=new Image();im.onload=()=>{m.width=im.naturalWidth;m.height=im.naturalHeight;m.getContext('2d').drawImage(im,0,0);ld.remove();if(u.startsWith('blob:'))URL.revokeObjectURL(u)};im.src=u};
     if(w.k==='gd')open_('../assets/d/'+w.id+'.bin','image/jpeg',null,job.signal).then(draw).catch(()=>{});else draw(poster)}
-  else{m=document.createElement('video');m.poster=poster;m.controls=m.playsInline=m.disablePictureInPicture=m.disableRemotePlayback=true;m.setAttribute('controlslist','nodownload noremoteplayback');m.preload='auto';m.hidden=true;
+  else{m=document.createElement('video');m.poster=poster;m.controls=m.playsInline=m.disablePictureInPicture=m.disableRemotePlayback=true;m.setAttribute('controlslist','nodownload noremoteplayback');m.preload='auto';m.hidden=true;const v=m;
     fr.style.backgroundImage=`url(${poster})`;ld.textContent='جارٍ التحميل…';
-    open_('../assets/v/'+w.id+'.bin','video/mp4',p=>ld.textContent=p+'%',job.signal).then(u=>{if(job.signal.aborted)return URL.revokeObjectURL(u);url=u;m.src=u;m.hidden=false;ld.remove();m.play().catch(()=>{})}).catch(()=>{if(!job.signal.aborted)ld.textContent='تعذّر عرض الفيديو، حاول مرة أخرى'})}
+    open_('../assets/v/'+w.id+'.bin','video/mp4',p=>ld.textContent=p+'%',job.signal).then(u=>{if(job.signal.aborted)return URL.revokeObjectURL(u);url=u;v.src=u;v.hidden=false;ld.remove();v.play().catch(()=>{})}).catch(()=>{if(!job.signal.aborted)ld.textContent='تعذّر عرض الفيديو، حاول مرة أخرى'})}
+  if(m.tagName==='VIDEO'){const h=document.createElement('span');h.className='vd';m=veil(h,m,'contain')}
   fr.append(m,ld);stage.replaceChildren(fr);
   $('#dt').textContent=w.t;
 };
