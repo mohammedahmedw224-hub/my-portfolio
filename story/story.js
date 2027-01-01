@@ -40,7 +40,9 @@ class Pack{
   near(at){let b=null,d=1e9;for(const [i,x] of this.bmp)if(Math.abs(i-at)<d){d=Math.abs(i-at);b=x}return b}
   drop(){for(const b of this.bmp.values())b.close?.();this.bmp.clear()}
 }
-const packs={};const pack=n=>packs[n]??=new Pack(n);
+/* l: نسخة خفيفة جدًا تُحمَّل أولًا، m: نسخة الجوال والاتصال البطيء */
+const net=navigator.connection,small=Math.min(innerWidth,innerHeight)<600||net?.saveData||/2g|3g/.test(net?.effectiveType||'');
+const packs={};const pack=n=>packs[n]??=new Pack(small&&n!=='clay'&&n!=='build'?'m/'+n:n);
 const pic=src=>{const i=new Image();i.onload=()=>{dirty=true;i.ok=true};i.src=src;return i};
 let meImg=null,wallImg=null;
 
@@ -82,20 +84,24 @@ const me=(t,a)=>{ /* t: 0 بعيد، 1 داخل العدسة */
 const panel=()=>wide?{s:Math.min(W*.44,H*.74),x:W*.3,y:H*.52}:{s:Math.min(W*.86,H*.46),x:W*.5,y:H*.36};
 const room=a=>{fill('#0a0706',a);glow(a,wide?W*.3:W/2,H*.5,Math.max(W,H)*.62,'255,85,0',.3)};
 
+/* أوضح لقطة متاحة الآن: الأصلية إن كانت قريبة، وإلا فالخفيفة */
+const sharp=(s,f,n)=>{const m=n?s.pack.near(f):null;let d=1e9;if(m)for(const [i,x] of s.pack.bmp)if(x===m)d=Math.abs(i-f);
+  const L=s.lite;if(d<=5||!L?.count)return m;L.need(Math.round(s.at*(L.count-1)),9);return L.near(s.at*(L.count-1))||m};
 const KIND={
   me:(s,p,a)=>me(ss(.3,1,p),a),
   out:(s,p,a)=>me(1-ss(.02,.5,p),a),
   glow:(s,p,a)=>{fill('#0a0706',a);glow(a,mix(W*.9,W*.1,p),H*.9,Math.max(W,H)*.7,'255,85,0',.3)},
   seq:(s,p,a,z)=>{
-    const k=s.pack,n=k.count;if(!n){fill('#0a0706',a);return}
-    const f=cl((p-.05)/.88)*(n-1)*s.to,i=Math.round(f);k.need(i,7);
+    const k=s.pack,n=k.count;
+    s.at=cl((p-.05)/.88)*s.to;if(!n){const im=sharp(s,0,0);im?(s.fx?cover(im,s.fx,s.fy,wide?.33:.5,wide?.5:.4,z,a):tall(im,s.fy,z,a,1)):fill('#0a0706',a);return}
+    const f=s.at*(n-1),i=Math.round(f);k.need(i,7);
     const A=k.bmp.get(Math.floor(f)),B=k.bmp.get(Math.ceil(f)),q=ss(.25,.75,f%1);
     const put=(im,al,bl)=>s.fx?cover(im,s.fx,s.fy,wide?.33:.5,wide?.5:.4,z*mix(1,1.08,p),al*bl):tall(im,s.fy,z,al,bl);
     if(s.fx)fill('#000',a);
-    if(A&&B){put(A,a,1);if(A!==B&&q>.02)put(B,a,q)}else{const im=k.near(f);im?put(im,a,1):fill('#0a0706',a)}
+    if(A&&B){put(A,a,1);if(A!==B&&q>.02)put(B,a,q)}else{const im=sharp(s,f,n);im?put(im,a,1):fill('#0a0706',a)}
   },
   /* من المجسّم الأبيض إلى الضوء: الكاميرا تعبر من اليسار إلى اليمين */
-  clay:(s,p,a,z)=>{const k=s.pack;k.need(0,1);const im=k.near(0);if(!im){fill('#0a0706',a);return}
+  clay:(s,p,a,z)=>{const k=s.pack;k.need(0,1);const L=s.lite;if(!k.bmp.size)L.need(0,1);const im=k.near(0)||L.near(0);if(!im){fill('#0a0706',a);return}
     const t=ss(.2,.8,p);cover(im,mix(wide?.42:.43,wide?.58:.53,t),mix(.5,.44,t),wide?.33:.5,wide?.5:.4,z*mix(1.1,1,t),a)},
   /* التصميم يُبنى: صفحة، شبكة، رسم، ترتيب، لون */
   build:(s,p,a)=>{
@@ -123,7 +129,7 @@ const KIND={
 };
 
 /* ---------- المشاهد ومواقعها ---------- */
-const scenes=$$('[data-s]').map(el=>({el,kind:el.dataset.s,name:el.dataset.f,fx:+el.dataset.fx||0,fy:+el.dataset.fy||.5,to:+el.dataset.to||1,pack:el.dataset.f?pack(el.dataset.f):null}));
+const scenes=$$('[data-s]').map(el=>({el,kind:el.dataset.s,name:el.dataset.f,fx:+el.dataset.fx||0,fy:+el.dataset.fy||.5,to:+el.dataset.to||1,at:0,pack:el.dataset.f?pack(el.dataset.f):null,lite:el.dataset.f&&el.dataset.f!=='build'?new Pack('l/'+el.dataset.f):null}));
 const caps=$$('.cp').map(el=>({el,box:el.firstElementChild}));
 meImg=pic('/assets/mohammed.jpg');
 if(scenes.some(s=>s.kind==='wall'))wallImg=['knee','stent','teeth','back-pain','heartbeat','heart-muscle','doctors','friday','teachers-day','pregnancy','ask-doctor','charity-week'].map(n=>pic(`/assets/designs/${n}-s.jpg`));
@@ -172,10 +178,11 @@ const tick=t=>{
   if(at!==i){at=i;for(const q of scenes)if(q.pack&&Math.abs(scenes.indexOf(q)-i)>1&&!(q.name==='build'&&Math.abs(scenes.indexOf(q)-i)<3))q.pack.drop();if(i>scenes.length-5)for(const m of $$('.cd img[loading]'))m.removeAttribute('loading');feed()}
 };
 /* التحميل بالترتيب: المشهد الحالي ثم اللذان بعده */
-let busy=false;
-const feed=async()=>{if(busy)return;busy=true;
-  for(;;){const near=[0,1,2,-1].map(d=>scenes[Math.max(0,at)+d]?.pack).find(k=>k&&!k.state&&(k.fail||0)<3);if(!near)break;await near.load();dirty=true}
-  busy=false};
+let busy=0,ready=false;
+const feed=async()=>{if(!ready||busy>1)return;
+  const near=[0,1,2,-1].map(d=>scenes[Math.max(0,at)+d]?.pack).find(k=>k&&!k.state&&(k.fail||0)<3);if(!near)return;
+  busy++;feed();await near.load();busy--;dirty=true;feed()};
+Promise.all(scenes.map(s=>s.lite?.load())).then(()=>{ready=true;dirty=true;feed()});
 
 /* ---------- المشغّل ---------- */
 const open_=async(src,type,step,signal)=>{
