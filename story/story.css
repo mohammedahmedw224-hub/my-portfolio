@@ -1,0 +1,71 @@
+:root{--bg:#0a0706;--or:#ff5500;--gut:max(20px,6vw);--ease:cubic-bezier(.2,.75,.2,1);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--bg);color:#fff;font:400 17px/1.75 Alexandria,'Segoe UI',Tahoma,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+img,canvas{display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+
+/* اللوحة الثابتة وتعتيم جهة النص */
+#cv{position:fixed;inset:0 0 auto;width:100%;height:100vh;height:100lvh;z-index:0}
+.shade{position:fixed;inset:0;height:100lvh;z-index:1;pointer-events:none;background:linear-gradient(rgba(10,7,6,.6),transparent 20%),linear-gradient(270deg,rgba(10,7,6,.88) 6%,rgba(10,7,6,.66) 32%,transparent 62%)}
+
+.top{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) var(--gut) 14px}
+.top b{font-size:18px}.top nav{display:flex;align-items:center;gap:24px;font-size:14.5px}
+.top nav a:not(.btn){padding:10px 0}.top nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;border-radius:99px;background:var(--or);color:#140702;font-weight:700;transition:background .25s,color .25s,transform .25s var(--ease)}
+.btn:hover{background:#fff}.btn:active{transform:scale(.97)}
+.btn.line{background:rgba(10,7,6,.35);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);color:#fff}.btn.line:hover{background:#fff;color:#140702}
+.top .btn{min-height:44px;padding:6px 20px}
+#ln{position:fixed;inset:auto 0 0;height:3px;background:var(--or);transform:scaleX(0);transform-origin:right;z-index:6}
+
+/* المشاهد */
+main{position:relative;z-index:2}
+.cp{height:calc(var(--h,1.7)*100vh)}
+.in{--dy:0px;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:80px var(--gut) 80px 0;width:min(58%,1150px)}
+h1,h2{font-weight:800;font-size:clamp(46px,6vw,112px);line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
+h1 span,h2 span{display:block;white-space:nowrap;color:var(--ac,var(--or));transform:translateY(var(--dy))}
+.in p{margin-top:18px;font-size:clamp(17px,1.5vw,23px);color:#f3e9e4;max-width:30ch;transform:translateY(calc(var(--dy)*1.7))}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hint{display:flex;align-items:center;gap:12px;margin-top:38px;font-weight:500}
+.hint i{width:26px;height:42px;border:2px solid currentColor;border-radius:14px;position:relative}
+.hint i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--or);animation:dn 1.7s var(--ease) infinite}
+@keyframes dn{70%,100%{transform:translateY(14px);opacity:0}}
+
+/* شريط بقية الحكايات */
+.strip{height:420vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4svh,44px);overflow:hidden;padding-top:64px}
+.pin h2{font-size:clamp(34px,4.6vw,78px);padding:0 var(--gut)}.pin h2 span{display:inline}
+.track{display:flex;gap:clamp(14px,1.8vw,28px);width:max-content;padding:0 var(--gut);will-change:transform}
+.cd{--ch:min(56svh,620px);display:block;flex:none;transition:transform .5s var(--ease)}.cd:hover{transform:translateY(-8px)}
+.cd img{height:var(--ch);width:auto;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#1d1310}
+.cd[data-art] img{aspect-ratio:1}
+.cd span{display:block;margin-top:12px;font-weight:500;max-width:calc(var(--ch)*.5625);line-height:1.5}.cd[data-art] span{max-width:var(--ch)}
+.all{align-self:center;margin:0 4vw}
+
+footer{position:relative;z-index:2;padding:0 var(--gut) 26px;margin-top:-58px;font-size:14px;color:#e9dcd6}
+
+/* المشغّل */
+dialog{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:rgba(8,5,4,.97);color:#fff;overscroll-behavior:contain}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}dialog::backdrop{background:#080504}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 10px}.bar h3{font-size:17px}
+.rb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);flex:none}.rb:hover{background:var(--or)}
+.rb svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+.stage{display:grid;place-items:center;padding:0 14px 18px}
+.fr{position:relative;width:min(100%,calc((100svh - 110px)*var(--ra)));aspect-ratio:var(--ra);border-radius:16px;overflow:hidden;background:#150d0a center/cover}
+.fr .vd,.fr canvas{position:absolute;inset:0;width:100%;height:100%}.fr canvas{object-fit:contain}
+.ld{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:22px;background:rgba(10,7,6,.55)}
+@media print{body{display:none}}
+
+@media(max-aspect-ratio:1/1){
+ .shade{background:linear-gradient(rgba(10,7,6,.55),transparent 16%),linear-gradient(transparent 42%,rgba(10,7,6,.78) 68%,rgba(10,7,6,.95))}
+ .in{width:100%;justify-content:flex-end;padding:80px var(--gut) max(56px,8svh)}
+ h1,h2{font-size:clamp(33px,10.9vw,96px)}.pin h2{font-size:clamp(32px,9vw,64px)}
+ .in p{font-size:17px}.hint{margin-top:24px}.go{margin-top:22px;width:100%}.go .btn{flex:1 1 auto}
+ .strip{height:380vh}.cd{--ch:min(54svh,118vw)}.cd[data-art]{--ch:min(44svh,76vw)}
+ .top nav{gap:14px;font-size:13.5px}.top .btn{padding:6px 15px;font-size:13.5px}.top b{font-size:17px}
+}
+@media(max-height:560px){h1,h2{font-size:clamp(32px,11vh,60px)}.in{padding-block:60px 20px}.hint{display:none}.go{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
